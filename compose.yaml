@@ -1,7 +1,9 @@
+name: music-jam
+
 services:
-  dengar-sama:
+  music-jam:
     build: .
-    image: dengar-sama
+    image: music-jam
     ports:
       - "${HOST_PORT:-3000}:3000"
     restart: unless-stopped
@@ -10,9 +12,9 @@ services:
   # Hidupkan dengan: docker compose --profile online up -d
   tunnel:
     image: cloudflare/cloudflared:latest
-    command: tunnel --no-autoupdate --url http://dengar-sama:3000
+    command: tunnel --no-autoupdate --url http://music-jam:3000
     depends_on:
-      - dengar-sama
+      - music-jam
     restart: unless-stopped
     profiles:
       - online

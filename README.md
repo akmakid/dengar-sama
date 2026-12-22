@@ -1,4 +1,4 @@
-# Dengar Sama
+# Music Jam
 
 Bilik untuk dengar lagu YouTube serentak dengan kawan-kawan.
 
@@ -37,8 +37,8 @@ Cari link `https://….trycloudflare.com` dalam log, dan kongsi dengan kawan. Li
 Tanpa Compose:
 
 ```bash
-docker build -t dengar-sama .
-docker run -d -p 3000:3000 --name dengar-sama dengar-sama
+docker build -t music-jam .
+docker run -d -p 3000:3000 --name music-jam music-jam
 ```
 
 ## Letak online
@@ -58,4 +58,4 @@ Jalankan satu instance sahaja, sebab bilik disimpan dalam memori.
 - Sesiapa yang ada link boleh masuk dan kawal lagu.
 - Sesetengah video tak boleh dimainkan di luar YouTube.
 - Iklan boleh buat seseorang tertinggal. Dia akan disync semula selepas iklan.
-- Lagu selalunya berhenti bila skrin phone dikunci.
+- Di komputer, lagu terus main bila awak tukar tab. Di phone, YouTube selalunya berhenti bila skrin dikunci atau app ditukar. App cuba elak skrin terkunci sendiri semasa lagu main, dan sambung semula bila awak kembali.

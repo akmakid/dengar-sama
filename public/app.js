@@ -171,6 +171,35 @@ function correctDrift() {
   }
 }
 
+/* ---------- Main di latar ---------- */
+// Phone hentikan YouTube bila skrin terkunci, jadi elak skrin terkunci sendiri semasa lagu main
+let wakeLock = null;
+let wakePending = false;
+
+const wantAwake = () => Boolean(joined && state?.current && state.playing && !document.hidden);
+
+async function keepAwake() {
+  if (!navigator.wakeLock || wakePending) return;
+  wakePending = true;
+  try {
+    if (wantAwake() && (!wakeLock || wakeLock.released)) wakeLock = await navigator.wakeLock.request('screen');
+    // Keadaan boleh berubah semasa menunggu, jadi semak semula
+    if (!wantAwake() && wakeLock) {
+      const lock = wakeLock;
+      wakeLock = null;
+      await lock.release();
+    }
+  } catch { /* ditolak, contohnya bateri lemah; lagu tetap main */ }
+  finally { wakePending = false; }
+}
+
+// Bila kembali ke page, sambung lagu di kedudukan semasa bilik
+document.addEventListener('visibilitychange', () => {
+  keepAwake();
+  if (document.hidden || !playerReady || !state?.playing) return;
+  if (player.getPlayerState() === YT.PlayerState.PAUSED) applyState();
+});
+
 /* ---------- Paparan ---------- */
 function message(text) { $('msg').textContent = text; }
 
@@ -212,7 +241,7 @@ function render() {
 }
 
 function updateTitle() {
-  const base = state?.current ? `${state.current.title} · Dengar Sama` : 'Dengar Sama';
+  const base = state?.current ? `${state.current.title} · Music Jam` : 'Music Jam';
   document.title = unread ? `(${unread}) ${base}` : base;
 }
 
@@ -263,6 +292,7 @@ socket.on('state', (next) => {
   state = next;
   render();
   applyState();
+  keepAwake();
 });
 
 setInterval(() => {

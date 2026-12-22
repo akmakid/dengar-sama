@@ -224,4 +224,4 @@ setInterval(() => {
   }
 }, 60_000).unref();
 
-server.listen(PORT, () => console.log(`Dengar Sama: http://localhost:${PORT}`));
+server.listen(PORT, () => console.log(`Music Jam: http://localhost:${PORT}`));

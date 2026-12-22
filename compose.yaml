@@ -1,0 +1,18 @@
+services:
+  dengar-sama:
+    build: .
+    image: dengar-sama
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    restart: unless-stopped
+
+  # Link awam sementara (https://xxxx.trycloudflare.com) untuk kawan masuk.
+  # Hidupkan dengan: docker compose --profile online up -d
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://dengar-sama:3000
+    depends_on:
+      - dengar-sama
+    restart: unless-stopped
+    profiles:
+      - online

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Dengar Sama</title>
+<style>
+  :root { --bg:#10201d; --panel:#193029; --line:#2d4a41; --text:#f3efe2; --dim:#a9bdb2; --accent:#ffb84d; --ink:#241703; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:1.4rem; margin:0; }
+  h2 { font-size:1rem; margin:0 0 8px; }
+  button, input { font:inherit; border-radius:8px; min-height:44px; }
+  button { border:1px solid var(--line); background:var(--panel); color:var(--text); padding:0 16px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--ink); font-weight:650; }
+  input[type=text] { width:100%; min-width:0; border:1px solid var(--line); background:#0b1715; color:var(--text); padding:0 12px; }
+  input[type=range] { width:100%; accent-color:var(--accent); min-height:32px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .dim { color:var(--dim); font-size:.9rem; }
+  .row { display:flex; gap:8px; align-items:center; }
+  #lobby { max-width:420px; margin:12vh auto 0; }
+  #lobby h1 { font-size:2.2rem; }
+  #lobby form { display:grid; gap:12px; margin-top:24px; }
+  header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:24px; }
+  .video { position:relative; aspect-ratio:16/9; min-height:200px; width:100%; background:#000; border-radius:8px; overflow:hidden; }
+  .video iframe, #player { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #empty { position:absolute; inset:0; display:grid; place-items:center; background:var(--panel); color:var(--dim); padding:16px; text-align:center; }
+  #title { font-weight:650; font-size:1.1rem; margin:12px 0 0; overflow-wrap:anywhere; }
+  .time { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .controls { flex-wrap:wrap; margin-top:8px; }
+  .volume { flex:1; min-width:130px; }
+  #queue { list-style:none; padding:0; margin:12px 0 24px; }
+  #queue li { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); }
+  #queue li div { min-width:0; overflow-wrap:anywhere; }
+  #queue button { flex:none; padding:0 12px; }
+  #msg { min-height:1.5em; margin:8px 0; color:var(--accent); }
+  #chatLog { height:280px; overflow-y:auto; margin:8px 0; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:#0b1715; }
+  #chatLog:empty::before { content:'Belum ada mesej.'; display:block; padding:8px 0; color:var(--dim); font-size:.9rem; }
+  .chat-line { margin:8px 0; overflow-wrap:anywhere; }
+  .chat-line b { color:var(--accent); }
+  .chat-line.mine b { color:var(--text); }
+  .chat-line time { font-size:.8rem; }
+  #chatMsg { min-height:1.5em; margin:4px 0 0; color:var(--accent); }
+  @media (max-width:760px) { .grid { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <section id="lobby">
+    <h1>Dengar Sama</h1>
+    <p class="dim" id="lobbyText">Buka bilik, share link, dengar lagu yang sama serentak.</p>
+    <form id="joinForm">
+      <label for="name">Nama awak</label>
+      <input type="text" id="name" maxlength="24" autocomplete="nickname" required>
+      <button class="primary" id="joinBtn">Buka bilik baru</button>
+    </form>
+    <p id="lobbyMsg" role="alert"></p>
+    <a id="home" href="/" style="color:var(--accent)" hidden>Buka bilik baru</a>
+  </section>
+
+  <section id="room" hidden>
+    <header>
+      <h1>Dengar Sama</h1>
+      <div class="row">
+        <span class="dim">Bilik <b id="code"></b></span>
+        <button id="share">Salin link</button>
+      </div>
+    </header>
+    <div class="grid">
+      <div>
+        <div class="video">
+          <div id="player"></div>
+          <div id="empty">Belum ada lagu. Tampal link YouTube untuk mula.</div>
+        </div>
+        <p id="title"></p>
+        <div class="row">
+          <input type="range" id="seek" min="0" max="1" value="0" step="1" aria-label="Kedudukan lagu" disabled>
+          <span class="time dim" id="time">0:00 / 0:00</span>
+        </div>
+        <div class="row controls">
+          <button class="primary" id="toggle" disabled>Main</button>
+          <button id="skip" disabled>Skip</button>
+          <button id="resync" hidden>Sync semula</button>
+          <label class="row volume dim">Volume
+            <input type="range" id="volume" min="0" max="100" value="70">
+          </label>
+        </div>
+        <p id="msg" role="status"></p>
+      </div>
+      <div>
+        <h2>Tambah lagu</h2>
+        <form id="addForm" class="row">
+          <input type="text" id="link" placeholder="Link YouTube" aria-label="Link YouTube" autocomplete="off" required>
+          <button id="addBtn">Tambah</button>
+        </form>
+        <h2 style="margin-top:24px">Seterusnya</h2>
+        <ul id="queue"></ul>
+        <h2>Dalam bilik</h2>
+        <p id="members" class="dim" style="margin:0;overflow-wrap:anywhere"></p>
+        <h2 style="margin-top:24px">Chat</h2>
+        <div id="chatLog" role="log" aria-label="Mesej chat"></div>
+        <form id="chatForm" class="row">
+          <input type="text" id="chatText" placeholder="Tulis mesej" aria-label="Mesej" maxlength="300" autocomplete="off" required>
+          <button id="chatSend">Hantar</button>
+        </form>
+        <p id="chatMsg" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
